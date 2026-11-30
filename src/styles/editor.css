@@ -1,0 +1,245 @@
+/**
+ * @file editor.css
+ * @description 라이브 마크다운(Live Preview) 및 원본(Raw Source) 에디터 스타일
+ * 
+ * 옵시디언(Obsidian)과 유사한 단일 화면 인라인 마크다운 렌더링 룩앤필을 구현합니다.
+ * 분할 화면 없이 에디터 내에서 헤딩, 체크리스트, 코드블록, 인용구 등이
+ * 아름답게 렌더링되며 즉시 편집 가능합니다.
+ */
+
+/* ==========================================================================
+   에디터 공통 컨테이너
+   ========================================================================== */
+.editor-wrapper {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1.5rem 2rem 3rem 2rem;
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   1. Live Mode (TipTap ProseMirror 에디터)
+   ========================================================================== */
+.ProseMirror {
+  outline: none;
+  min-height: 100%;
+  color: var(--text-primary);
+  line-height: 1.7;
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard,
+    "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  word-break: break-word;
+}
+
+/* 플레이스홀더 (빈 줄 안내 문구) */
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--text-muted);
+  pointer-events: none;
+  height: 0;
+  font-style: normal;
+  opacity: 0.7;
+}
+
+/* 헤딩 스타일링 */
+.ProseMirror h1 {
+  font-size: 1.85em;
+  font-weight: 700;
+  margin-top: 1.4em;
+  margin-bottom: 0.5em;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.ProseMirror h2 {
+  font-size: 1.45em;
+  font-weight: 600;
+  margin-top: 1.2em;
+  margin-bottom: 0.4em;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.ProseMirror h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin-top: 1em;
+  margin-bottom: 0.3em;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.ProseMirror p {
+  margin-top: 0.4em;
+  margin-bottom: 0.4em;
+}
+
+/* 인라인 서식 */
+.ProseMirror strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ProseMirror em {
+  font-style: italic;
+}
+
+.ProseMirror s {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+/* 인라인 코드 */
+.ProseMirror code {
+  font-family: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+  background-color: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 4px;
+  padding: 0.15em 0.35em;
+  font-size: 0.88em;
+  color: var(--text-accent);
+}
+
+/* 코드 블록 */
+.ProseMirror pre {
+  background-color: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1em 0;
+  overflow-x: auto;
+}
+
+.ProseMirror pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.9em;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+/* 인용 블록 */
+.ProseMirror blockquote {
+  border-left: 3px solid var(--quote-bar);
+  margin: 1em 0;
+  padding: 0.2em 0 0.2em 1.1em;
+  color: var(--text-secondary);
+  background: var(--accent-subtle);
+  border-radius: 0 6px 6px 0;
+}
+
+/* 리스트 스타일 */
+.ProseMirror ul,
+.ProseMirror ol {
+  padding-left: 1.5em;
+  margin: 0.6em 0;
+}
+
+.ProseMirror li {
+  margin: 0.25em 0;
+}
+
+/* 인터랙티브 체크리스트 (Task List) */
+ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.2em;
+  margin: 0.6em 0;
+}
+
+ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  margin: 0.35em 0;
+}
+
+ul[data-type="taskList"] li > label {
+  flex: 0 0 auto;
+  margin-right: 0.6em;
+  margin-top: 0.2em;
+  user-select: none;
+  cursor: pointer;
+}
+
+ul[data-type="taskList"] li > label input[type="checkbox"] {
+  appearance: none;
+  width: 1.05em;
+  height: 1.05em;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 4px;
+  background-color: transparent;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+ul[data-type="taskList"] li > label input[type="checkbox"]:checked {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+ul[data-type="taskList"] li > label input[type="checkbox"]:checked::before {
+  content: "";
+  width: 0.55em;
+  height: 0.35em;
+  border-left: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+
+ul[data-type="taskList"] li[data-checked="true"] > div {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+}
+
+/* 수평 구분선 */
+.ProseMirror hr {
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: 1.8em 0;
+}
+
+/* 링크 */
+.ProseMirror a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   2. Raw Mode (마크다운 원본 텍스트 에디터)
+   ========================================================================== */
+.raw-editor-textarea {
+  width: 100%;
+  min-height: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+  line-height: 1.7;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  tab-size: 2;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.raw-editor-textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}

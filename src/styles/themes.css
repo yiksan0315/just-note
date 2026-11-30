@@ -1,0 +1,164 @@
+/**
+ * @file themes.css
+ * @description just-note 테마 색상 팔레트 및 CSS 변수 시스템
+ * 
+ * 다크(Dark), 라이트(Light), 노르드(Nord), 세피아(Sepia), 드라큘라(Dracula), OLED 6종의
+ * 감각적이고 미니멀한 테마를 CSS 커스텀 속성(변수)으로 완벽하게 제어합니다.
+ */
+
+:root,
+[data-theme="dark"] {
+  --bg-primary: #18191c;
+  --bg-secondary: #131416;
+  --bg-surface: #202226;
+  --bg-hover: #2b2e35;
+  --bg-active: #32363e;
+  --text-primary: #f0f2f5;
+  --text-secondary: #a0a6b2;
+  --text-muted: #646b79;
+  --text-accent: #7c5cfa;
+  --accent: #7c5cfa;
+  --accent-hover: #9074ff;
+  --accent-subtle: rgba(124, 92, 250, 0.15);
+  --border-subtle: #2b2e35;
+  --border-focus: #7c5cfa;
+  --code-bg: #202226;
+  --code-border: #2e3138;
+  --quote-bar: #7c5cfa;
+  --tab-active-bg: #202226;
+  --tab-inactive-bg: transparent;
+  --scrollbar-thumb: #32363e;
+  --shadow-color: rgba(0, 0, 0, 0.35);
+  --danger: #ef4444;
+  --success: #10b981;
+}
+
+[data-theme="light"] {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f7f8fa;
+  --bg-surface: #f0f2f5;
+  --bg-hover: #e5e8ec;
+  --bg-active: #dce0e6;
+  --text-primary: #191b1f;
+  --text-secondary: #58606e;
+  --text-muted: #9aa1ad;
+  --text-accent: #5e35b1;
+  --accent: #5e35b1;
+  --accent-hover: #7248c8;
+  --accent-subtle: rgba(94, 53, 177, 0.1);
+  --border-subtle: #e5e8ec;
+  --border-focus: #5e35b1;
+  --code-bg: #f4f5f8;
+  --code-border: #e2e5eb;
+  --quote-bar: #5e35b1;
+  --tab-active-bg: #ffffff;
+  --tab-inactive-bg: transparent;
+  --scrollbar-thumb: #d0d5dd;
+  --shadow-color: rgba(0, 0, 0, 0.08);
+  --danger: #dc2626;
+  --success: #059669;
+}
+
+[data-theme="nord"] {
+  --bg-primary: #2e3440;
+  --bg-secondary: #242933;
+  --bg-surface: #3b4252;
+  --bg-hover: #434c5e;
+  --bg-active: #4c566a;
+  --text-primary: #eceff4;
+  --text-secondary: #d8dee9;
+  --text-muted: #7e889b;
+  --text-accent: #88c0d0;
+  --accent: #88c0d0;
+  --accent-hover: #8fbcbb;
+  --accent-subtle: rgba(136, 192, 208, 0.15);
+  --border-subtle: #3b4252;
+  --border-focus: #88c0d0;
+  --code-bg: #282d38;
+  --code-border: #3b4252;
+  --quote-bar: #81a1c1;
+  --tab-active-bg: #3b4252;
+  --tab-inactive-bg: transparent;
+  --scrollbar-thumb: #4c566a;
+  --shadow-color: rgba(0, 0, 0, 0.4);
+  --danger: #bf616a;
+  --success: #a3be8c;
+}
+
+[data-theme="sepia"] {
+  --bg-primary: #fbf7ee;
+  --bg-secondary: #f2ebd9;
+  --bg-surface: #eae0c8;
+  --bg-hover: #ded3b8;
+  --bg-active: #d1c4a5;
+  --text-primary: #3d352a;
+  --text-secondary: #6e6250;
+  --text-muted: #9e917d;
+  --text-accent: #b05a28;
+  --accent: #b05a28;
+  --accent-hover: #c46832;
+  --accent-subtle: rgba(176, 90, 40, 0.12);
+  --border-subtle: #dfd4bb;
+  --border-focus: #b05a28;
+  --code-bg: #efe6ce;
+  --code-border: #dfd4bb;
+  --quote-bar: #b05a28;
+  --tab-active-bg: #fbf7ee;
+  --tab-inactive-bg: transparent;
+  --scrollbar-thumb: #cfc2a3;
+  --shadow-color: rgba(60, 45, 25, 0.1);
+  --danger: #c2410c;
+  --success: #2d6a4f;
+}
+
+[data-theme="dracula"] {
+  --bg-primary: #282a36;
+  --bg-secondary: #1e1f29;
+  --bg-surface: #343746;
+  --bg-hover: #44475a;
+  --bg-active: #4e5267;
+  --text-primary: #f8f8f2;
+  --text-secondary: #bd93f9;
+  --text-muted: #6272a4;
+  --text-accent: #ff79c6;
+  --accent: #ff79c6;
+  --accent-hover: #ff92d0;
+  --accent-subtle: rgba(255, 121, 198, 0.15);
+  --border-subtle: #44475a;
+  --border-focus: #ff79c6;
+  --code-bg: #21222c;
+  --code-border: #44475a;
+  --quote-bar: #bd93f9;
+  --tab-active-bg: #343746;
+  --tab-inactive-bg: transparent;
+  --scrollbar-thumb: #6272a4;
+  --shadow-color: rgba(0, 0, 0, 0.45);
+  --danger: #ff5555;
+  --success: #50fa7b;
+}
+
+[data-theme="oled"] {
+  --bg-primary: #000000;
+  --bg-secondary: #0a0a0a;
+  --bg-surface: #141414;
+  --bg-hover: #1f1f1f;
+  --bg-active: #2a2a2a;
+  --text-primary: #ffffff;
+  --text-secondary: #a3a3a3;
+  --text-muted: #525252;
+  --text-accent: #38bdf8;
+  --accent: #38bdf8;
+  --accent-hover: #60a5fa;
+  --accent-subtle: rgba(56, 189, 248, 0.15);
+  --border-subtle: #262626;
+  --border-focus: #38bdf8;
+  --code-bg: #0f0f0f;
+  --code-border: #262626;
+  --quote-bar: #38bdf8;
+  --tab-active-bg: #141414;
+  --tab-inactive-bg: transparent;
+  --scrollbar-thumb: #333333;
+  --shadow-color: rgba(0, 0, 0, 0.6);
+  --danger: #f87171;
+  --success: #4ade80;
+}
