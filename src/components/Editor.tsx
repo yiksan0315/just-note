@@ -20,6 +20,8 @@ interface EditorProps {
   onChange: (content: string) => void;
   /** 폰트 크기 (px) */
   fontSize?: number;
+  /** Whether to show line numbers in the raw editor */
+  showLineNumbers?: boolean;
 }
 
 export const Editor: React.FC<EditorProps> = ({
@@ -27,13 +29,40 @@ export const Editor: React.FC<EditorProps> = ({
   mode,
   onChange,
   fontSize = 15,
+  showLineNumbers = false,
 }) => {
+  const lineCount = Math.max(1, content.split('\n').length);
+
   return (
     <div className="editor-main-area">
       {mode === 'live' ? (
-        <LiveEditor content={content} onChange={onChange} fontSize={fontSize} />
+        showLineNumbers ? (
+          <div className="live-editor-with-lines">
+            <div
+              className="line-numbers-gutter"
+              style={{ fontSize: `${fontSize}px` }}
+              aria-hidden="true"
+            >
+              {Array.from({ length: lineCount }, (_, idx) => (
+                <div key={idx + 1} className="line-number-item">
+                  {idx + 1}
+                </div>
+              ))}
+            </div>
+            <div className="live-editor-content-area">
+              <LiveEditor content={content} onChange={onChange} fontSize={fontSize} />
+            </div>
+          </div>
+        ) : (
+          <LiveEditor content={content} onChange={onChange} fontSize={fontSize} />
+        )
       ) : (
-        <RawEditor content={content} onChange={onChange} fontSize={fontSize} />
+        <RawEditor
+          content={content}
+          onChange={onChange}
+          fontSize={fontSize}
+          showLineNumbers={showLineNumbers}
+        />
       )}
     </div>
   );

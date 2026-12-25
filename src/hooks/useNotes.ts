@@ -7,8 +7,9 @@
  * 그리고 Tauri 백엔드 커맨드를 통한 파일 열기/저장 기능을 캡슐화합니다.
  */
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import { confirm } from '@tauri-apps/plugin-dialog';
 import { listen } from '@tauri-apps/api/event';
 import { NoteTab, EditorMode, FileResult } from '../types/note';
 import { extractTitleFromContent } from '../utils/markdown';
@@ -28,7 +29,10 @@ function createNewEmptyTab(defaultMode: EditorMode = 'live'): NoteTab {
   };
 }
 
-export function useNotes(defaultMode: EditorMode = 'live') {
+export function useNotes(
+  defaultMode: EditorMode = 'live',
+  skipCloseConfirmIfClean = true
+) {
   const [tabs, setTabs] = useState<NoteTab[]>([createNewEmptyTab(defaultMode)]);
   const [activeTabId, setActiveTabId] = useState<string>(tabs[0].id);
 
@@ -55,36 +59,84 @@ export function useNotes(defaultMode: EditorMode = 'live') {
       setActiveTabId(newTab.id);
       return newTab;
     },
-    [defaultMode]
+    [defaultMode, skipCloseConfirmIfClean]
   );
 
+  // Keep latest tabs/activeTabId in refs so async closeTab never reads stale closures
+  const tabsRef = useRef(tabs);
+  const activeTabIdRef = useRef(activeTabId);
+  const isClosingRef = useRef(false);
+
+  useEffect(() => {
+    tabsRef.current = tabs;
+  }, [tabs]);
+
+  useEffect(() => {
+    activeTabIdRef.current = activeTabId;
+  }, [activeTabId]);
+
   /**
-   * 탭 닫기
-   * 
-   * @param id 닫을 탭의 ID
+   * Closes a tab by ID.
+   * If the tab contains non-whitespace content, prompts the user with a native
+   * Tauri confirmation dialog before removing the tab from state.
+   * Uses refs and an in-flight guard to avoid stale closures, double dialogs,
+   * and side effects inside React state updaters.
+   *
+   * @param id ID of the tab to close
    */
   const closeTab = useCallback(
-    (id: string) => {
-      setTabs((prev) => {
-        const remaining = prev.filter((t) => t.id !== id);
-        if (remaining.length === 0) {
-          // 마지막 탭을 닫았을 경우 새로운 빈 탭 하나를 자동 생성하여 유지
-          const blank = createNewEmptyTab(defaultMode);
-          setActiveTabId(blank.id);
-          return [blank];
-        }
+    async (id: string) => {
+      if (isClosingRef.current) return;
 
-        // 닫힌 탭이 활성화 탭이었다면 다른 탭으로 포커스 이동
-        if (id === activeTabId) {
-          const closedIndex = prev.findIndex((t) => t.id === id);
-          const nextIndex = Math.max(0, closedIndex - 1);
-          setActiveTabId(remaining[nextIndex].id);
-        }
+      const currentTabs = tabsRef.current;
+      const targetTab = currentTabs.find((t) => t.id === id);
+      if (!targetTab) return;
 
-        return remaining;
-      });
+      const isCleanOpenedFile = Boolean(targetTab.filePath) && !targetTab.isDirty;
+      if (
+        targetTab.content.trim().length > 0 &&
+        !(skipCloseConfirmIfClean && isCleanOpenedFile)
+      ) {
+        isClosingRef.current = true;
+        try {
+          const confirmed = await confirm(
+            `"${targetTab.title}" 탭에 작성된 내용이 있습니다. 정말 닫으시겠습니까?`,
+            {
+              title: '탭 닫기 확인',
+              kind: 'warning',
+              okLabel: '닫기',
+              cancelLabel: '취소',
+            }
+          );
+          if (!confirmed) return;
+        } finally {
+          isClosingRef.current = false;
+        }
+      }
+
+      // Re-read latest state after await to compute the next tab list cleanly
+      const latestTabs = tabsRef.current;
+      const latestActiveId = activeTabIdRef.current;
+      const remaining = latestTabs.filter((t) => t.id !== id);
+
+      if (remaining.length === 0) {
+        // 마지막 탭을 닫았을 경우 새로운 빈 탭 하나를 자동 생성하여 유지
+        const blank = createNewEmptyTab(defaultMode);
+        setTabs([blank]);
+        setActiveTabId(blank.id);
+        return;
+      }
+
+      // 닫힌 탭이 활성화 탭이었다면 다른 탭으로 포커스 이동
+      if (id === latestActiveId) {
+        const closedIndex = latestTabs.findIndex((t) => t.id === id);
+        const nextIndex = Math.max(0, closedIndex - 1);
+        setActiveTabId(remaining[nextIndex].id);
+      }
+
+      setTabs(remaining);
     },
-    [activeTabId, defaultMode]
+    [defaultMode, skipCloseConfirmIfClean]
   );
 
   /**

@@ -45,16 +45,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [alwaysOnTop, setAlwaysOnTop] = useState(currentSettings.always_on_top);
   const [defaultMode, setDefaultMode] = useState<EditorMode>(currentSettings.default_mode);
   const [fontSize, setFontSize] = useState(currentSettings.font_size);
+  const [showLineNumbers, setShowLineNumbers] = useState(currentSettings.show_line_numbers);
+  const [showToggleButton, setShowToggleButton] = useState(currentSettings.show_toggle_button);
+  const [skipCloseConfirmIfClean, setSkipCloseConfirmIfClean] = useState(
+    currentSettings.skip_close_confirm_if_clean
+  );
+  const [windowWidth, setWindowWidth] = useState(currentSettings.window_width);
+  const [windowHeight, setWindowHeight] = useState(currentSettings.window_height);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const clampedWidth = Math.min(3840, Math.max(480, Number(windowWidth) || 780));
+    const clampedHeight = Math.min(2160, Math.max(360, Number(windowHeight) || 560));
     onSave({
-      shortcut: shortcut.trim() || 'Alt+Shift+N',
+      shortcut: shortcut.trim() || 'Ctrl+Alt+J',
       theme,
       autostart,
       always_on_top: alwaysOnTop,
       default_mode: defaultMode,
       font_size: fontSize,
+      show_line_numbers: showLineNumbers,
+      show_toggle_button: showToggleButton,
+      skip_close_confirm_if_clean: skipCloseConfirmIfClean,
+      window_width: clampedWidth,
+      window_height: clampedHeight,
     });
     onClose();
   };
@@ -85,7 +99,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               className="settings-input"
               value={shortcut}
               onChange={(e) => setShortcut(e.target.value)}
-              placeholder="예: Alt+Shift+N, Ctrl+Alt+N"
+              placeholder="예: Ctrl+Alt+J"
             />
           </div>
 
@@ -190,6 +204,89 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </option>
                 ))}
               </select>
+            </div>
+          </div>
+
+          {/* 6. Additional feature toggles */}
+          <div className="toggle-row">
+            <div>
+              <div className="settings-label">
+                <span>줄 번호 표시</span>
+              </div>
+              <p className="settings-desc">에디터 좌측에 줄 번호를 표시합니다.</p>
+            </div>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={showLineNumbers}
+                onChange={(e) => setShowLineNumbers(e.target.checked)}
+              />
+              <span className="slider" />
+            </label>
+          </div>
+
+          <div className="toggle-row">
+            <div>
+              <div className="settings-label">
+                <span>열기/숨기기 버튼 표시</span>
+              </div>
+              <p className="settings-desc">상단 툴바에 창을 바로 숨길 수 있는 아이콘 버튼을 표시합니다.</p>
+            </div>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={showToggleButton}
+                onChange={(e) => setShowToggleButton(e.target.checked)}
+              />
+              <span className="slider" />
+            </label>
+          </div>
+
+          <div className="toggle-row">
+            <div>
+              <div className="settings-label">
+                <span>변경 없는 파일 닫을 때 확인 생략</span>
+              </div>
+              <p className="settings-desc">불러온 파일에 수정사항이 없다면 확인 창 없이 바로 닫습니다.</p>
+            </div>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={skipCloseConfirmIfClean}
+                onChange={(e) => setSkipCloseConfirmIfClean(e.target.checked)}
+              />
+              <span className="slider" />
+            </label>
+          </div>
+
+          {/* 7. Initial window size */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <div className="settings-group">
+              <label className="settings-label">
+                <span>기본 창 너비 (px)</span>
+              </label>
+              <input
+                type="number"
+                className="settings-input"
+                min={480}
+                max={3840}
+                value={windowWidth}
+                onChange={(e) => setWindowWidth(Number(e.target.value))}
+              />
+            </div>
+
+            <div className="settings-group">
+              <label className="settings-label">
+                <span>기본 창 높이 (px)</span>
+              </label>
+              <input
+                type="number"
+                className="settings-input"
+                min={360}
+                max={2160}
+                value={windowHeight}
+                onChange={(e) => setWindowHeight(Number(e.target.value))}
+              />
             </div>
           </div>
 

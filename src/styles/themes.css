@@ -16,15 +16,16 @@
   --text-primary: #f0f2f5;
   --text-secondary: #a0a6b2;
   --text-muted: #646b79;
-  --text-accent: #7c5cfa;
-  --accent: #7c5cfa;
-  --accent-hover: #9074ff;
-  --accent-subtle: rgba(124, 92, 250, 0.15);
+  /* 메인 액센트 색상: 버건디(Burgundy) 계열 */
+  --text-accent: #c0395a;
+  --accent: #c0395a;
+  --accent-hover: #d94f70;
+  --accent-subtle: rgba(192, 57, 90, 0.15);
   --border-subtle: #2b2e35;
-  --border-focus: #7c5cfa;
+  --border-focus: #c0395a;
   --code-bg: #202226;
   --code-border: #2e3138;
-  --quote-bar: #7c5cfa;
+  --quote-bar: #c0395a;
   --tab-active-bg: #202226;
   --tab-inactive-bg: transparent;
   --scrollbar-thumb: #32363e;
@@ -42,15 +43,16 @@
   --text-primary: #191b1f;
   --text-secondary: #58606e;
   --text-muted: #9aa1ad;
-  --text-accent: #5e35b1;
-  --accent: #5e35b1;
-  --accent-hover: #7248c8;
-  --accent-subtle: rgba(94, 53, 177, 0.1);
+  /* 메인 액센트 색상: 라이트 테마용 버건디 */
+  --text-accent: #9b1c3a;
+  --accent: #9b1c3a;
+  --accent-hover: #b22246;
+  --accent-subtle: rgba(155, 28, 58, 0.1);
   --border-subtle: #e5e8ec;
-  --border-focus: #5e35b1;
+  --border-focus: #9b1c3a;
   --code-bg: #f4f5f8;
   --code-border: #e2e5eb;
-  --quote-bar: #5e35b1;
+  --quote-bar: #9b1c3a;
   --tab-active-bg: #ffffff;
   --tab-inactive-bg: transparent;
   --scrollbar-thumb: #d0d5dd;

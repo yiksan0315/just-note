@@ -67,6 +67,20 @@ pub fn set_always_on_top(window: WebviewWindow, always_on_top: bool) -> Result<(
     window.set_always_on_top(always_on_top).map_err(|e| e.to_string())
 }
 
+/// 윈도우 전체화면 상태를 토글합니다.
+/// - 현재 전체화면이면 해제, 아니면 전체화면으로 전환
+#[tauri::command]
+pub fn toggle_fullscreen(window: WebviewWindow) -> Result<bool, String> {
+    // 현재 전체화면 여부 확인
+    let is_fullscreen = window.is_fullscreen().map_err(|e| e.to_string())?;
+    // 반대 상태로 토글
+    window
+        .set_fullscreen(!is_fullscreen)
+        .map_err(|e| e.to_string())?;
+    // 토글 후 새 상태를 반환 (프론트엔드 UI 갱신용)
+    Ok(!is_fullscreen)
+}
+
 /// 앱 완전 종료
 #[tauri::command]
 pub fn quit_app(app: AppHandle) {

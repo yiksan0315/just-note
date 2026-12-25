@@ -1,14 +1,15 @@
 /**
  * @file App.tsx
  * @description just-note 메인 애플리케이션 컴포넌트
- * 
+ *
  * 애플리케이션의 최상위 진입점 컴포넌트로서, 다음 기능들을 총괄 관리합니다:
  * 1. 백엔드(Rust)와 환경설정(단축키, 테마, 자동실행, 항상 위) 로드 및 동기화
  * 2. 탭 생성/전환/닫기 및 메모 상태 관리 (`useNotes`)
- * 3. 커스텀 타이틀바 및 윈도우 조작(최소화, 트레이 숨김, 항상 위)
+ * 3. 커스텀 타이틀바 및 윈도우 조작(최소화, 전체화면 토글, 트레이 숨김, 항상 위)
  * 4. 옵시디언 스타일의 인라인 실시간 마크다운 렌더링 및 원본 편집기 (`Editor`)
  * 5. 인앱 단축키 핸들링 (`useShortcuts`)
  * 6. 하단 상태 표시줄 (`StatusBar`) 및 환경설정 대화상자 (`SettingsModal`)
+ * 7. 캐러셀 형태 도움말 모달 (`HelpModal`)
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -20,23 +21,33 @@ import { Header } from './components/Header';
 import { Editor } from './components/Editor';
 import { StatusBar } from './components/StatusBar';
 import { SettingsModal } from './components/SettingsModal';
+import { HelpModal } from './components/HelpModal';
 
 import './styles/themes.css';
 import './styles/editor.css';
 import './styles/app.css';
 
 const DEFAULT_SETTINGS: AppSettings = {
-  shortcut: 'Alt+Shift+N',
+  shortcut: 'Ctrl+Alt+J',
   theme: 'dark',
   autostart: false,
   always_on_top: false,
   default_mode: 'live',
   font_size: 15,
+  show_line_numbers: false,
+  show_toggle_button: true,
+  skip_close_confirm_if_clean: true,
+  window_width: 780,
+  window_height: 560,
 };
 
 export const App: React.FC = () => {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  /** 도움말 모달 열림 여부 */
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
+  /** 현재 전체화면 상태 (Rust 백엔드와 동기화) */
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   // 메모 탭 관리 훅
   const {
@@ -50,7 +61,7 @@ export const App: React.FC = () => {
     toggleCurrentMode,
     openFile,
     saveFile,
-  } = useNotes(settings.default_mode);
+  } = useNotes(settings.default_mode, settings.skip_close_confirm_if_clean);
 
   /**
    * 앱 구동 시 Rust 백엔드로부터 저장된 환경설정을 로드합니다.
@@ -118,6 +129,19 @@ export const App: React.FC = () => {
   }, []);
 
   /**
+   * 전체화면 토글
+   * Rust `toggle_fullscreen` 커맨드 호출 후 반환값(새 상태)으로 UI 갱신
+   */
+  const handleToggleFullscreen = useCallback(async () => {
+    try {
+      const newState = await invoke<boolean>('toggle_fullscreen');
+      setIsFullscreen(newState);
+    } catch (err) {
+      console.error('전체화면 전환 실패:', err);
+    }
+  }, []);
+
+  /**
    * 윈도우를 백그라운드 트레이로 숨김
    */
   const handleCloseToTray = useCallback(async () => {
@@ -147,8 +171,11 @@ export const App: React.FC = () => {
     onOpen: openFile,
     onToggleMode: toggleCurrentMode,
     onOpenSettings: () => setIsSettingsOpen(true),
-    onCloseModal: () => setIsSettingsOpen(false),
-    isModalOpen: isSettingsOpen,
+    onCloseModal: () => {
+      setIsSettingsOpen(false);
+      setIsHelpOpen(false);
+    },
+    isModalOpen: isSettingsOpen || isHelpOpen,
   });
 
   return (
@@ -169,8 +196,12 @@ export const App: React.FC = () => {
         onToggleAlwaysOnTop={handleToggleAlwaysOnTop}
         alwaysOnTop={settings.always_on_top}
         onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenHelp={() => setIsHelpOpen(true)}
         onMinimize={handleMinimize}
+        onToggleFullscreen={handleToggleFullscreen}
+        isFullscreen={isFullscreen}
         onCloseToTray={handleCloseToTray}
+        showToggleButton={settings.show_toggle_button}
       />
 
       {/* 2. 에디터 본문 (실시간 렌더링 / 마크다운 원본 전환 지원) */}
@@ -179,6 +210,7 @@ export const App: React.FC = () => {
         mode={activeTab?.mode ?? settings.default_mode}
         onChange={updateContent}
         fontSize={settings.font_size}
+        showLineNumbers={settings.show_line_numbers}
       />
 
       {/* 3. 하단 상태 표시줄 */}
@@ -192,6 +224,11 @@ export const App: React.FC = () => {
           onSave={handleSaveSettings}
           onQuitApp={handleQuitApp}
         />
+      )}
+
+      {/* 5. 도움말 모달 (캐러셀 카드) */}
+      {isHelpOpen && (
+        <HelpModal onClose={() => setIsHelpOpen(false)} />
       )}
     </div>
   );

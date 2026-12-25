@@ -27,10 +27,23 @@ export const TabItem: React.FC<TabItemProps> = ({
   onSelect,
   onClose,
 }) => {
+  /**
+   * Handles mouse button presses on the tab.
+   * Middle-clicking (button === 1) closes the tab and prevents the browser's
+   * default autoscroll behavior.
+   */
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (e.button === 1) {
+      e.preventDefault();
+      onClose(tab.id, e);
+    }
+  };
+
   return (
     <div
       className={`tab-item ${isActive ? 'active' : ''}`}
       onClick={() => onSelect(tab.id)}
+      onMouseDown={handleMouseDown}
       title={tab.filePath ? `${tab.title}\n(${tab.filePath})` : tab.title}
     >
       {tab.isDirty && <span className="dirty-indicator" title="저장되지 않은 변경사항" />}

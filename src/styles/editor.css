@@ -243,3 +243,53 @@ ul[data-type="taskList"] li > div {
   color: var(--text-muted);
   opacity: 0.7;
 }
+
+
+/* ==========================================================================
+   Raw Editor Line Number Gutter
+   ========================================================================== */
+.raw-editor-with-lines {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+}
+
+.raw-editor-with-lines .raw-editor-textarea {
+  height: 100%;
+  overflow-y: auto;
+  padding: 1.5rem 2rem 3rem 0.75rem;
+}
+
+.line-numbers-gutter {
+  flex-shrink: 0;
+  min-width: 3rem;
+  padding: 1.5rem 0.65rem 3rem 0.5rem;
+  text-align: right;
+  color: var(--text-muted);
+  background-color: var(--bg-secondary);
+  border-right: 1px solid var(--border-subtle);
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  line-height: 1.7;
+  overflow: hidden;
+  user-select: none;
+}
+
+.line-number-item {
+  height: 1.7em;
+}
+
+.live-editor-with-lines {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.live-editor-content-area {
+  flex: 1;
+  min-width: 0;
+}

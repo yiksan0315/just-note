@@ -8,7 +8,7 @@
 //!    - 사용자가 창을 닫아도 프로세스가 종료되지 않고 시스템 트레이로 숨김 처리됩니다.
 //!    - 트레이 아이콘 좌클릭 또는 단축키로 언제든 창을 즉시 호출(0ms에 가깝게)합니다.
 //! 2. **글로벌 단축키 (Global Shortcut)**:
-//!    - 백그라운드 상태에서 글로벌 단축키(기본값: Alt+Shift+N) 입력 시 창을 활성화합니다.
+//!    - 백그라운드 상태에서 글로벌 단축키(기본값: Ctrl+Alt+J) 입력 시 창을 활성화합니다.
 //!    - 이미 창이 활성화되어 있고 작성 중인 내용이 있다면 프론트엔드로 이벤트를 전송하여
 //!      새 탭을 자동으로 생성합니다.
 //! 3. **싱글 인스턴스 (Single Instance)**:
@@ -66,10 +66,9 @@ pub fn run() {
                                 // 창이 숨겨진 상태이면 즉시 화면에 띄우고 포커스
                                 show_and_focus_window(&window);
                             } else {
-                                // 창이 이미 보이는 상태에서 단축키가 눌렸다면:
-                                // 새 탭 생성 이벤트를 프론트엔드로 전달
-                                let _ = window.emit("quick-note-summoned", ());
-                                let _ = window.set_focus();
+                                // Hide the window to the background tray while preserving
+                                // all current tabs and unsaved editor contents in memory.
+                                let _ = window.hide();
                             }
                         }
                     }
@@ -83,6 +82,7 @@ pub fn run() {
             minimize_window,
             hide_window,
             set_always_on_top,
+            toggle_fullscreen,
             quit_app,
             open_markdown_file,
             save_markdown_file_as,
@@ -98,9 +98,12 @@ pub fn run() {
                 let _ = handle.global_shortcut().register(parsed);
             }
 
-            // 메인 윈도우 참조
+            // 메인 윈도우 참조 및 초기 크기/항상 위 설정 적용
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.set_always_on_top(settings.always_on_top);
+                let width = settings.window_width.max(480) as f64;
+                let height = settings.window_height.max(360) as f64;
+                let _ = window.set_size(tauri::LogicalSize::new(width, height));
             }
 
             // 시스템 트레이 메뉴 구성

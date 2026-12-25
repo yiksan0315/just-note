@@ -48,7 +48,7 @@ export interface NoteTab {
  * Rust 백엔드와 동기화되는 사용자 환경설정 인터페이스
  */
 export interface AppSettings {
-  /** 전역 호출 단축키 (예: 'Alt+Shift+N', 'Ctrl+Alt+N') */
+  /** 전역 호출 단축키 (예: 'Ctrl+Alt+J') */
   shortcut: string;
   /** 활성화된 UI 테마 */
   theme: AppTheme;
@@ -60,6 +60,16 @@ export interface AppSettings {
   default_mode: EditorMode;
   /** 에디터 기본 폰트 크기 (px) */
   font_size: number;
+  /** Whether to display line numbers in the raw markdown editor */
+  show_line_numbers: boolean;
+  /** Whether to display the quick hide/toggle button in the header */
+  show_toggle_button: boolean;
+  /** Whether to skip the close confirmation dialog for opened files with no unsaved changes */
+  skip_close_confirm_if_clean: boolean;
+  /** Initial window width (logical pixels) applied on startup */
+  window_width: number;
+  /** Initial window height (logical pixels) applied on startup */
+  window_height: number;
 }
 
 /**

@@ -8,10 +8,30 @@ use std::fs;
 use std::path::PathBuf;
 use tauri::{AppHandle, Manager};
 
+fn default_show_line_numbers() -> bool {
+    false
+}
+
+fn default_show_toggle_button() -> bool {
+    true
+}
+
+fn default_skip_close_confirm_if_clean() -> bool {
+    true
+}
+
+fn default_window_width() -> u32 {
+    780
+}
+
+fn default_window_height() -> u32 {
+    560
+}
+
 /// just-note 사용자 환경설정 구조체
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppSettings {
-    /// 글로벌 단축키 문자열 (기본값: "Alt+Shift+N")
+    /// 글로벌 단축키 문자열 (기본값: "Ctrl+Alt+J")
     pub shortcut: String,
     /// 테마 ("dark", "light", "nord", "sepia", "dracula", "oled")
     pub theme: String,
@@ -23,17 +43,37 @@ pub struct AppSettings {
     pub default_mode: String,
     /// 에디터 기본 폰트 크기 (px)
     pub font_size: u32,
+    /// Whether to display line numbers in the raw markdown editor
+    #[serde(default = "default_show_line_numbers")]
+    pub show_line_numbers: bool,
+    /// Whether to display the quick hide/toggle button in the header
+    #[serde(default = "default_show_toggle_button")]
+    pub show_toggle_button: bool,
+    /// Whether to skip the close confirmation dialog for opened files with no unsaved changes
+    #[serde(default = "default_skip_close_confirm_if_clean")]
+    pub skip_close_confirm_if_clean: bool,
+    /// Initial window width (logical pixels) applied on startup
+    #[serde(default = "default_window_width")]
+    pub window_width: u32,
+    /// Initial window height (logical pixels) applied on startup
+    #[serde(default = "default_window_height")]
+    pub window_height: u32,
 }
 
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
-            shortcut: "Alt+Shift+N".to_string(),
+            shortcut: "Ctrl+Alt+J".to_string(),
             theme: "dark".to_string(),
             autostart: false,
             always_on_top: false,
             default_mode: "live".to_string(),
             font_size: 15,
+            show_line_numbers: default_show_line_numbers(),
+            show_toggle_button: default_show_toggle_button(),
+            skip_close_confirm_if_clean: default_skip_close_confirm_if_clean(),
+            window_width: default_window_width(),
+            window_height: default_window_height(),
         }
     }
 }
