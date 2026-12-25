@@ -1,6 +1,6 @@
 [package]
 name = "just-note"
-version = "0.1.0"
+version = "0.1.1"
 description = "A lightweight, background-resident instant note application with live markdown"
 authors = ["just-note team"]
 edition = "2024"
