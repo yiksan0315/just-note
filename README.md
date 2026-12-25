@@ -1,8 +1,12 @@
-# just-note
-
-> A lightweight, background-resident instant markdown note app built with Tauri, React, and Rust.
-
-[한국어 README 보기 (Korean)](./README-ko.md)
+<div align="center">
+  <img src="./just-note.png" alt="just-note icon" width="96" height="96" />
+  <h1>just-note</h1>
+  <p>A lightweight, background-resident instant markdown note app built with Tauri, React, and Rust.</p>
+  <p>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
+  </p>
+  <p><a href="./README-ko.md">한국어 README 보기 (Korean)</a></p>
+</div>
 
 ## What is just-note?
 
@@ -73,3 +77,7 @@ pnpm tauri build
 ## Configuration
 
 Settings are stored locally in your OS config directory (e.g. `%APPDATA%\com.justnote.app\settings.json` on Windows) and can be updated from the in-app **Settings** modal.
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE).

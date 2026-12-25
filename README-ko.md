@@ -1,8 +1,12 @@
-# just-note
-
-> Tauri, React, Rust로 만든 가벼운 백그라운드 상주 즉시 마크다운 메모 앱입니다.
-
-[View English README](./README.md)
+<div align="center">
+  <img src="./just-note.png" alt="just-note icon" width="96" height="96" />
+  <h1>just-note</h1>
+  <p>Tauri, React, Rust로 만든 가벼운 백그라운드 상주 즉시 마크다운 메모 앱입니다.</p>
+  <p>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
+  </p>
+  <p><a href="./README.md">View English README</a></p>
+</div>
 
 ## just-note는 무엇인가요?
 
@@ -73,3 +77,7 @@ pnpm tauri build
 ## 설정 파일
 
 환경설정은 OS 설정 디렉터리(Windows 기준 `%APPDATA%\com.justnote.app\settings.json`)에 저장되며, 앱 내 **환경설정** 창에서 직접 수정할 수 있습니다.
+
+## 라이선스
+
+이 프로젝트는 [MIT License](./LICENSE)를 따릅니다.
