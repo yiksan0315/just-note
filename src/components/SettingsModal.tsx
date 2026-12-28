@@ -46,7 +46,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [defaultMode, setDefaultMode] = useState<EditorMode>(currentSettings.default_mode);
   const [fontSize, setFontSize] = useState(currentSettings.font_size);
   const [showLineNumbers, setShowLineNumbers] = useState(currentSettings.show_line_numbers);
-  const [showToggleButton, setShowToggleButton] = useState(currentSettings.show_toggle_button);
   const [skipCloseConfirmIfClean, setSkipCloseConfirmIfClean] = useState(
     currentSettings.skip_close_confirm_if_clean
   );
@@ -65,7 +64,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       default_mode: defaultMode,
       font_size: fontSize,
       show_line_numbers: showLineNumbers,
-      show_toggle_button: showToggleButton,
       skip_close_confirm_if_clean: skipCloseConfirmIfClean,
       window_width: clampedWidth,
       window_height: clampedHeight,
@@ -220,23 +218,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 type="checkbox"
                 checked={showLineNumbers}
                 onChange={(e) => setShowLineNumbers(e.target.checked)}
-              />
-              <span className="slider" />
-            </label>
-          </div>
-
-          <div className="toggle-row">
-            <div>
-              <div className="settings-label">
-                <span>열기/숨기기 버튼 표시</span>
-              </div>
-              <p className="settings-desc">상단 툴바에 창을 바로 숨길 수 있는 아이콘 버튼을 표시합니다.</p>
-            </div>
-            <label className="switch">
-              <input
-                type="checkbox"
-                checked={showToggleButton}
-                onChange={(e) => setShowToggleButton(e.target.checked)}
               />
               <span className="slider" />
             </label>

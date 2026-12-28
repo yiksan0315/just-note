@@ -12,10 +12,6 @@ fn default_show_line_numbers() -> bool {
     false
 }
 
-fn default_show_toggle_button() -> bool {
-    true
-}
-
 fn default_skip_close_confirm_if_clean() -> bool {
     true
 }
@@ -46,9 +42,6 @@ pub struct AppSettings {
     /// Whether to display line numbers in the raw markdown editor
     #[serde(default = "default_show_line_numbers")]
     pub show_line_numbers: bool,
-    /// Whether to display the quick hide/toggle button in the header
-    #[serde(default = "default_show_toggle_button")]
-    pub show_toggle_button: bool,
     /// Whether to skip the close confirmation dialog for opened files with no unsaved changes
     #[serde(default = "default_skip_close_confirm_if_clean")]
     pub skip_close_confirm_if_clean: bool,
@@ -70,7 +63,6 @@ impl Default for AppSettings {
             default_mode: "live".to_string(),
             font_size: 15,
             show_line_numbers: default_show_line_numbers(),
-            show_toggle_button: default_show_toggle_button(),
             skip_close_confirm_if_clean: default_skip_close_confirm_if_clean(),
             window_width: default_window_width(),
             window_height: default_window_height(),

@@ -29,6 +29,8 @@ interface LiveEditorProps {
   onChange: (markdown: string) => void;
   /** 사용자 설정 폰트 크기 (px) */
   fontSize?: number;
+  /** 외부 포커스 요청 트리거 */
+  focusTrigger?: number;
 }
 
 /**
@@ -64,6 +66,7 @@ export const LiveEditor: React.FC<LiveEditorProps> = ({
   content,
   onChange,
   fontSize = 15,
+  focusTrigger = 0,
 }) => {
   // 이전 외부 content 값 캐싱 (불필요한 re-render 및 커서 점프 방지)
   const isInternalUpdate = useRef(false);
@@ -145,6 +148,15 @@ export const LiveEditor: React.FC<LiveEditorProps> = ({
     if (!editor) return;
     editor.view.dom.style.fontSize = `${fontSize}px`;
   }, [fontSize, editor]);
+
+  // 창이 다시 표시될 때 에디터에 자동 포커스
+  useEffect(() => {
+    if (!editor || focusTrigger <= 0) return;
+    const frameId = requestAnimationFrame(() => {
+      editor.commands.focus();
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [focusTrigger, editor]);
 
   return (
     <div className="editor-wrapper" onClick={() => editor?.commands.focus()}>

@@ -22,6 +22,8 @@ interface EditorProps {
   fontSize?: number;
   /** Whether to show line numbers in the raw editor */
   showLineNumbers?: boolean;
+  /** 외부 포커스 요청 트리거 */
+  focusTrigger?: number;
 }
 
 export const Editor: React.FC<EditorProps> = ({
@@ -30,6 +32,7 @@ export const Editor: React.FC<EditorProps> = ({
   onChange,
   fontSize = 15,
   showLineNumbers = false,
+  focusTrigger = 0,
 }) => {
   const lineCount = Math.max(1, content.split('\n').length);
 
@@ -50,11 +53,21 @@ export const Editor: React.FC<EditorProps> = ({
               ))}
             </div>
             <div className="live-editor-content-area">
-              <LiveEditor content={content} onChange={onChange} fontSize={fontSize} />
+              <LiveEditor
+                content={content}
+                onChange={onChange}
+                fontSize={fontSize}
+                focusTrigger={focusTrigger}
+              />
             </div>
           </div>
         ) : (
-          <LiveEditor content={content} onChange={onChange} fontSize={fontSize} />
+          <LiveEditor
+            content={content}
+            onChange={onChange}
+            fontSize={fontSize}
+            focusTrigger={focusTrigger}
+          />
         )
       ) : (
         <RawEditor
@@ -62,6 +75,7 @@ export const Editor: React.FC<EditorProps> = ({
           onChange={onChange}
           fontSize={fontSize}
           showLineNumbers={showLineNumbers}
+          focusTrigger={focusTrigger}
         />
       )}
     </div>

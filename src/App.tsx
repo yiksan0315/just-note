@@ -12,8 +12,9 @@
  * 7. 캐러셀 형태 도움말 모달 (`HelpModal`)
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import { AppSettings } from './types/note';
 import { useNotes } from './hooks/useNotes';
 import { useShortcuts } from './hooks/useShortcuts';
@@ -35,7 +36,6 @@ const DEFAULT_SETTINGS: AppSettings = {
   default_mode: 'live',
   font_size: 15,
   show_line_numbers: false,
-  show_toggle_button: true,
   skip_close_confirm_if_clean: true,
   window_width: 780,
   window_height: 560,
@@ -48,6 +48,10 @@ export const App: React.FC = () => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   /** 현재 전체화면 상태 (Rust 백엔드와 동기화) */
   const [isFullscreen, setIsFullscreen] = useState(false);
+  /** 창이 표시될 때 에디터 포커스를 트리거하기 위한 카운터 */
+  const [focusTrigger, setFocusTrigger] = useState(0);
+  const isModalOpenRef = useRef(false);
+  isModalOpenRef.current = isSettingsOpen || isHelpOpen;
 
   // 메모 탭 관리 훅
   const {
@@ -87,6 +91,27 @@ export const App: React.FC = () => {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', settings.theme);
   }, [settings.theme]);
+
+  /**
+   * 백엔드에서 창 표시 시 발행하는 'focus-editor' 이벤트를 수신하여 에디터에 포커스합니다.
+   */
+  useEffect(() => {
+    let isMounted = true;
+    const unlistenPromise = listen('focus-editor', () => {
+      if (!isModalOpenRef.current) {
+        setFocusTrigger((prev) => prev + 1);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+      unlistenPromise.then((unlisten) => {
+        if (!isMounted) {
+          unlisten();
+        }
+      });
+    };
+  }, []);
 
   /**
    * 사용자 설정 저장 핸들러
@@ -201,7 +226,6 @@ export const App: React.FC = () => {
         onToggleFullscreen={handleToggleFullscreen}
         isFullscreen={isFullscreen}
         onCloseToTray={handleCloseToTray}
-        showToggleButton={settings.show_toggle_button}
       />
 
       {/* 2. 에디터 본문 (실시간 렌더링 / 마크다운 원본 전환 지원) */}
@@ -211,6 +235,7 @@ export const App: React.FC = () => {
         onChange={updateContent}
         fontSize={settings.font_size}
         showLineNumbers={settings.show_line_numbers}
+        focusTrigger={focusTrigger}
       />
 
       {/* 3. 하단 상태 표시줄 */}

@@ -34,6 +34,7 @@ fn show_and_focus_window(window: &WebviewWindow) {
     let _ = window.show();
     let _ = window.unminimize();
     let _ = window.set_focus();
+    let _ = window.emit("focus-editor", ());
 }
 
 /// just-note 어플리케이션 진입점 및 빌더 구성 함수
@@ -99,11 +100,15 @@ pub fn run() {
             }
 
             // 메인 윈도우 참조 및 초기 크기/항상 위 설정 적용
+            let started_minimized = std::env::args().any(|arg| arg == "--minimized");
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.set_always_on_top(settings.always_on_top);
                 let width = settings.window_width.max(480) as f64;
                 let height = settings.window_height.max(360) as f64;
                 let _ = window.set_size(tauri::LogicalSize::new(width, height));
+                if !started_minimized {
+                    show_and_focus_window(&window);
+                }
             }
 
             // 시스템 트레이 메뉴 구성

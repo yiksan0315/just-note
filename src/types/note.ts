@@ -62,8 +62,6 @@ export interface AppSettings {
   font_size: number;
   /** Whether to display line numbers in the raw markdown editor */
   show_line_numbers: boolean;
-  /** Whether to display the quick hide/toggle button in the header */
-  show_toggle_button: boolean;
   /** Whether to skip the close confirmation dialog for opened files with no unsaved changes */
   skip_close_confirm_if_clean: boolean;
   /** Initial window width (logical pixels) applied on startup */

@@ -12,7 +12,6 @@ import React from 'react';
 import {
   Plus,
   Eye,
-  EyeOff,
   Code2,
   FolderOpen,
   Save,
@@ -60,8 +59,6 @@ interface HeaderProps {
   isFullscreen: boolean;
   /** 윈도우 닫기 (백그라운드 트레이 숨김) 핸들러 */
   onCloseToTray: () => void;
-  /** Whether to show the dedicated show/hide toggle icon button */
-  showToggleButton: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -81,7 +78,6 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleFullscreen,
   isFullscreen,
   onCloseToTray,
-  showToggleButton,
 }) => {
   const activeTab = tabs.find((t) => t.id === activeTabId);
   const isLiveMode = activeTab?.mode === 'live';
@@ -189,17 +185,6 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <Settings size={15} />
           </button>
-
-          {/* Optional quick hide/toggle icon button */}
-          {showToggleButton && (
-            <button
-              className="icon-action-btn"
-              onClick={onCloseToTray}
-              title="메모 숨기기 (단축키로 다시 열기)"
-            >
-              <EyeOff size={15} />
-            </button>
-          )}
 
           <div className="action-divider" />
 

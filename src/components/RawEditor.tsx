@@ -14,7 +14,7 @@
  * - Ctrl+Shift+K: ``` 코드 블록 삽입 (새 줄로 감싸기)
  */
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 interface RawEditorProps {
   /** 현재 탭의 마크다운 텍스트 본문 */
@@ -25,6 +25,8 @@ interface RawEditorProps {
   fontSize?: number;
   /** Whether to render a synchronized line-number gutter */
   showLineNumbers?: boolean;
+  /** 외부 포커스 요청 트리거 */
+  focusTrigger?: number;
 }
 
 /**
@@ -88,9 +90,19 @@ export const RawEditor: React.FC<RawEditorProps> = ({
   onChange,
   fontSize = 15,
   showLineNumbers = false,
+  focusTrigger = 0,
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
+
+  // 창이 다시 표시될 때 텍스트 영역에 자동 포커스
+  useEffect(() => {
+    if (focusTrigger <= 0) return;
+    const frameId = requestAnimationFrame(() => {
+      textareaRef.current?.focus();
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [focusTrigger]);
 
   /** Syncs the line-number gutter scroll offset with the textarea. */
   const handleScroll = () => {
